@@ -18,9 +18,6 @@ public class ObsService {
     
     private static final Logger logger = LoggerFactory.getLogger(ObsService.class);
     
-    // 最大文件大小：100MB
-    private static final long MAX_FILE_SIZE = 100 * 1024 * 1024;
-    
     // 默认分页大小
     private static final int DEFAULT_LIMIT = 1000;
     
@@ -45,13 +42,14 @@ public class ObsService {
         validateBucketName(bucket);
         validateObjectKey(objectKey);
         
-        // 文件大小校验
-        if (contentLength > MAX_FILE_SIZE) {
+        // 文件大小校验（基于 Content-Length 的初步校验）
+        if (contentLength > StorageService.MAX_FILE_SIZE) {
             logger.warn("File too large: {} bytes, max allowed: {} bytes", 
-                    contentLength, MAX_FILE_SIZE);
+                    contentLength, StorageService.MAX_FILE_SIZE);
             throw new ObsException(ObsException.ErrorCode.ENTITY_TOO_LARGE,
                     String.format("Your proposed upload of %s exceeds the maximum allowed size of %s",
-                            FileUtils.formatSize(contentLength), FileUtils.formatSize(MAX_FILE_SIZE)));
+                            FileUtils.formatSize(contentLength), 
+                            FileUtils.formatSize(StorageService.MAX_FILE_SIZE)));
         }
         
         logger.info("Uploading object: {}/{}, size: {}", 

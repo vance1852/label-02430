@@ -26,6 +26,9 @@ public class StorageService {
     
     private static final Logger logger = LoggerFactory.getLogger(StorageService.class);
     
+    // 最大文件大小：100MB
+    public static final long MAX_FILE_SIZE = 100 * 1024 * 1024;
+    
     private final Path basePath;
     
     public StorageService(String storagePath) {
@@ -113,13 +116,23 @@ public class StorageService {
             throw new ObsException(ObsException.ErrorCode.INTERNAL_ERROR, e);
         }
         
-        // 写入文件
+        // 写入文件（带大小限制，防止恶意客户端伪造 Content-Length）
         try (OutputStream outputStream = Files.newOutputStream(objectPath, 
                 StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
-            long size = FileUtils.copy(inputStream, outputStream);
+            long size = FileUtils.copy(inputStream, outputStream, MAX_FILE_SIZE);
             logger.info("Saved object: {}/{}, size: {}", bucket, objectKey, FileUtils.formatSize(size));
             
             return getObjectMetadata(bucket, objectKey);
+        } catch (FileUtils.FileSizeLimitException e) {
+            // 超过大小限制，删除已写入的部分文件
+            try {
+                Files.deleteIfExists(objectPath);
+            } catch (IOException ignored) {
+            }
+            logger.warn("File size limit exceeded for: {}/{}", bucket, objectKey);
+            throw new ObsException(ObsException.ErrorCode.ENTITY_TOO_LARGE,
+                    "Your proposed upload exceeds the maximum allowed size of " + 
+                    FileUtils.formatSize(MAX_FILE_SIZE));
         } catch (IOException e) {
             logger.error("Failed to save object: {}/{}", bucket, objectKey, e);
             throw new ObsException(ObsException.ErrorCode.INTERNAL_ERROR, e);

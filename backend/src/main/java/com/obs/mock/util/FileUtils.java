@@ -29,14 +29,42 @@ public class FileUtils {
      * @throws IOException IO 异常
      */
     public static long copy(InputStream input, OutputStream output) throws IOException {
+        return copy(input, output, -1);
+    }
+    
+    /**
+     * 复制输入流到输出流，带大小限制
+     *
+     * @param input    输入流
+     * @param output   输出流
+     * @param maxBytes 最大字节数限制，-1 表示无限制
+     * @return 复制的字节数
+     * @throws IOException              IO 异常
+     * @throws FileSizeLimitException   超过大小限制时抛出
+     */
+    public static long copy(InputStream input, OutputStream output, long maxBytes) throws IOException {
         byte[] buffer = new byte[BUFFER_SIZE];
         long count = 0;
         int n;
         while ((n = input.read(buffer)) != -1) {
-            output.write(buffer, 0, n);
             count += n;
+            // 检查是否超过限制
+            if (maxBytes > 0 && count > maxBytes) {
+                throw new FileSizeLimitException(
+                    "File size exceeds limit: " + formatSize(maxBytes) + ", actual: " + formatSize(count));
+            }
+            output.write(buffer, 0, n);
         }
         return count;
+    }
+    
+    /**
+     * 文件大小超限异常
+     */
+    public static class FileSizeLimitException extends IOException {
+        public FileSizeLimitException(String message) {
+            super(message);
+        }
     }
     
     /**
