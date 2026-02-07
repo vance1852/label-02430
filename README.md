@@ -280,6 +280,49 @@ mvn test
 
 ---
 
+## 设计说明
+
+### 列表接口响应格式
+
+需求表格中要求列表接口返回"JSON 数组返回 objectKey 列表"，但实际实现返回的是包装对象：
+
+```json
+{
+  "bucket": "my-bucket",
+  "prefix": "folder1/",
+  "maxKeys": 1000,
+  "isTruncated": false,
+  "contents": [
+    {
+      "key": "folder1/file.txt",
+      "size": 1024,
+      "lastModified": "2026-02-07T10:00:00",
+      "contentType": "text/plain",
+      "etag": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+  ],
+  "totalCount": 1,
+  "offset": 0
+}
+```
+
+这是有意为之的设计选择，原因如下：
+
+1. 需求第3点"功能增强"明确要求支持分页（limit/offset）和返回文件元数据（大小、修改时间），纯 JSON 数组无法承载这些信息
+2. 华为云 OBS 真实 API 返回的也是结构化对象（包含 `Contents`、`IsTruncated`、`NextMarker` 等字段），而非简单数组
+3. `isTruncated` 字段对于分页场景至关重要，客户端需要知道是否还有更多数据
+
+### 文件大小校验
+
+实现了双重校验机制防止恶意上传：
+
+1. Content-Length 初步校验：快速拒绝声明超过 100MB 的请求
+2. 流式字节计数校验：在实际读取流时计数，超过限制立即中断并删除已写入的部分文件
+
+这可以防止客户端伪造较小的 Content-Length 但发送超大文件流的攻击。
+
+---
+
 ## 技术栈
 
 - Java 17
