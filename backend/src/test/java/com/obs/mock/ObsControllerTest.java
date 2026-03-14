@@ -299,7 +299,7 @@ class ObsControllerTest {
                 .request()
                 .delete();
         
-        assertEquals(204, response.getStatus());
+        assertEquals(200, response.getStatus());
         
         response.close();
         

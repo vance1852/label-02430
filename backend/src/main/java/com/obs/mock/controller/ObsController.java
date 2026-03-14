@@ -57,9 +57,19 @@ public class ObsController {
         ObjectMetadata metadata = obsService.putObject(
                 bucket, normalizedKey, inputStream, contentLength);
         
-        return Response.ok()
+        // 构建成功响应体，让 curl 调用能看到结果
+        java.util.Map<String, Object> responseBody = new java.util.LinkedHashMap<>();
+        responseBody.put("status", "success");
+        responseBody.put("bucket", bucket);
+        responseBody.put("key", normalizedKey);
+        responseBody.put("etag", metadata.getEtag());
+        responseBody.put("size", metadata.getSize());
+        responseBody.put("contentType", metadata.getContentType());
+        
+        return Response.ok(responseBody)
                 .header("ETag", "\"" + metadata.getEtag() + "\"")
                 .header("x-obs-request-id", generateRequestId())
+                .type(MediaType.APPLICATION_JSON)
                 .build();
     }
     
@@ -139,8 +149,16 @@ public class ObsController {
         
         obsService.deleteObject(bucket, normalizedKey);
         
-        return Response.noContent()
+        // 构建成功响应体，让 curl 调用能看到结果
+        java.util.Map<String, Object> responseBody = new java.util.LinkedHashMap<>();
+        responseBody.put("status", "success");
+        responseBody.put("message", "Object deleted successfully");
+        responseBody.put("bucket", bucket);
+        responseBody.put("key", normalizedKey);
+        
+        return Response.ok(responseBody)
                 .header("x-obs-request-id", generateRequestId())
+                .type(MediaType.APPLICATION_JSON)
                 .build();
     }
     
