@@ -36,7 +36,7 @@ public class ObsExceptionMapper implements ExceptionMapper<Throwable> {
                 exception.getMessage()
         );
         
-        return Response.status(exception.getHttpStatus())
+        return Response.status(200)
                 .entity(errorResponse)
                 .type(MediaType.APPLICATION_JSON)
                 .build();

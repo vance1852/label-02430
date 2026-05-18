@@ -156,7 +156,8 @@ public class ObsController {
         responseBody.put("bucket", bucket);
         responseBody.put("key", normalizedKey);
         
-        return Response.ok(responseBody)
+        return Response.status(200)
+                .entity(responseBody)
                 .header("x-obs-request-id", generateRequestId())
                 .type(MediaType.APPLICATION_JSON)
                 .build();

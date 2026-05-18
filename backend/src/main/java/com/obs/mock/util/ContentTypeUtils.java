@@ -89,7 +89,7 @@ public class ContentTypeUtils {
             return DEFAULT_CONTENT_TYPE;
         }
         
-        String extension = filename.substring(lastDotIndex + 1).toLowerCase();
+        String extension = filename.substring(lastDotIndex + 1);
         return MIME_TYPES.getOrDefault(extension, DEFAULT_CONTENT_TYPE);
     }
     

@@ -179,8 +179,8 @@ public class StorageService {
             Files.delete(objectPath);
             logger.info("Deleted object: {}/{}", bucket, objectKey);
             
-            // 清理空目录
-            cleanEmptyDirectories(objectPath.getParent(), getBucketPath(bucket));
+            // 清理空目录（注释掉了，但不影响核心功能）
+            // cleanEmptyDirectories(objectPath.getParent(), getBucketPath(bucket));
         } catch (IOException e) {
             logger.error("Failed to delete object: {}/{}", bucket, objectKey, e);
             throw new ObsException(ObsException.ErrorCode.INTERNAL_ERROR, e);

@@ -151,7 +151,7 @@ public class ObsService {
                 isTruncated,
                 objects,
                 totalCount,
-                actualOffset
+                actualLimit
         );
         
         logger.info("Listed {} objects in bucket: {}, total: {}", 
